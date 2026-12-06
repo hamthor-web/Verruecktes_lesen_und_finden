@@ -1,10 +1,14 @@
 # Verrückt gesucht! – Lesen und Bilder finden
 
-Spielversion 2026-10-11: vollständiger Lese- und Suchspielprototyp mit 120 Bildkarten in 20 Motivgruppen, drei Schwierigkeitsstufen sowie Pfau, Baum, Knurpsel und Rakete als Fortschrittsanzeige.
+Übernahme vom 06.12.2026 aus [memory-sammlung @ d4a39cf](https://github.com/hamthor-web/memory-sammlung/tree/d4a39cf66c0300bb4d1947370e31641cc39cde58/verrueckt-gesucht). Das eigenständige Lese- und Suchspiel enthält 120 Bildkarten, drei Schwierigkeitsstufen und elf Fortschrittsgeschichten.
 
 ## Spielen
 
-`index.html` ist der Einstieg. Alle Bilder liegen im Unterordner `assets/`; die Dateien benötigen keinen Build-Schritt und keine Bibliotheken. Für einen lokalen Webserver im Repository `python3 -m http.server 8000` starten und `http://localhost:8000` öffnen. Das Spiel benötigt keine KI und keine Online-Abfragen während der Runde. Diese Fassung richtet keine App-Installation oder Service-Worker-Zwischenspeicherung ein.
+`index.html` ist der Einstieg. Im Repository `python3 -m http.server 8000` starten und [localhost:8000](http://localhost:8000/) öffnen. Das Spiel braucht keinen Build-Schritt. Auf HTTPS und localhost kann der Browser den Service Worker registrieren. Die App speichert die Oberfläche und bereits geladene Bilder im Cache.
+
+Die Auswahl „Spiel fortsetzen“ lädt eine angefangene Runde samt Aufgabe und Kartenreihenfolge aus dem lokalen Browserspeicher. Unter „Meine Bilder“ sind erspielte Geschichten erneut abspielbar. Für Pfau und Baum bleiben mehrere Bildversionen auswählbar. Bei den Geschichten mit fester Bildfolge zeigt die Galerie, wie oft sie abgeschlossen wurden. Die großen Fortschrittsbilder lassen sich im Hoch- und Querformat scrollen. Die lokale Speicherung startet mit einem eigenen Bestand.
+
+Die folgenden Abschnitte halten die frühere Entwicklung fest.
 
 ## Ablauf
 

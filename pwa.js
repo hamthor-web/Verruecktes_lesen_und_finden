@@ -45,7 +45,7 @@
  });
  async function checkForUpdate(){
   if(updating)return;
-  if(!('serviceWorker' in navigator)||location.protocol!=='https:'){
+  if(!('serviceWorker' in navigator)||!window.isSecureContext){
    updateMessage('Die Aktualisierung benötigt eine sichere HTTPS-Verbindung.');return;
   }
   setBusy(true);lastCount=0;updateProgress.hidden=true;updateMessage('Suche nach einer neuen Version …');
@@ -61,7 +61,7 @@
   }catch(err){finishUpdate('Aktualisierung nicht möglich: '+err.message);}
  }
  if(updateButton)updateButton.addEventListener('click',checkForUpdate);
- if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{msg('Der Installationsdienst ist gerade nicht verfügbar. Du kannst das Spiel trotzdem im Browser nutzen.');});
+ if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{msg('Der Installationsdienst ist gerade nicht verfügbar. Du kannst das Spiel trotzdem im Browser nutzen.');});
 
  update();
 })();
