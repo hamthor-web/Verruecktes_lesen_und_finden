@@ -4,9 +4,11 @@
 
 ## Spielen
 
-`index.html` ist der Einstieg. Im Repository `python3 -m http.server 8000` starten und [localhost:8000](http://localhost:8000/) öffnen. Das Spiel braucht keinen Build-Schritt. Auf HTTPS und localhost kann der Browser den Service Worker registrieren. Die App speichert die Oberfläche und bereits geladene Bilder im Cache.
+`index.html` ist der Einstieg. Im Repository `python3 -m http.server 8000` starten und [localhost:8000](http://localhost:8000/) öffnen. Das Spiel braucht keinen Build-Schritt. Auf HTTPS und localhost kann der Browser den Service Worker registrieren. Der Service Worker lädt die Oberfläche und alle Spielbilder für den Offlinebetrieb.
 
-Die Auswahl „Spiel fortsetzen“ lädt eine angefangene Runde samt Aufgabe und Kartenreihenfolge aus dem lokalen Browserspeicher. Unter „Meine Bilder“ sind erspielte Geschichten erneut abspielbar. Für Pfau und Baum bleiben mehrere Bildversionen auswählbar. Bei den Geschichten mit fester Bildfolge zeigt die Galerie, wie oft sie abgeschlossen wurden. Die großen Fortschrittsbilder lassen sich im Hoch- und Querformat scrollen. Die lokale Speicherung startet mit einem eigenen Bestand.
+Die Auswahl „Spiel fortsetzen“ lädt eine angefangene Runde samt Aufgabe und Kartenreihenfolge aus dem lokalen Browserspeicher. Unter „Meine Bilder“ sind erspielte Geschichten erneut abspielbar. Für Pfau und Baum bleiben mehrere Bildversionen auswählbar. Bei den Geschichten mit fester Bildfolge zeigt die Galerie, wie oft sie abgeschlossen wurden. Die großen Fortschrittsbilder lassen sich im Hoch- und Querformat scrollen. Die eigenständige Fassung speichert Kinderprofile, laufende Runden und Fortschrittsbilder lokal.
+
+Startbildschirm, Schriftgrößenregler, Spielhilfe und Navigation folgen dem Stand aus der Memory-Sammlung. Die Navigation führt innerhalb von „Verrückt gesucht!“ zur Spielauswahl zurück.
 
 Die folgenden Abschnitte halten die frühere Entwicklung fest.
 

@@ -1,8 +1,25 @@
 'use strict';
-const VERSION='2026-12-06-memory-standalone';
+importScripts('offline-assets.js');
+const VERSION='2026-12-06-memory-live';
 const CACHE='verrueckt-gesucht-shell-'+VERSION;
-const SHELL=['./','index.html','style.css','gallery-versions.css','progress-store.js','app.js','style-release-20261105-b.css','app-release-20261105-b.js','style-release-20261105-c.css','app-release-20261105-c.js','style-release-20261105-e.css','app-release-20261105-e.js','style-release-20261105-f.css','app-release-20261105-f.js','assets/buttons/los-gehts-v1.svg','assets/buttons/weiter-v1.svg','data.js','assets/hund-nasen-neu-05.webp','assets/hund-nasen-neu-06.webp','engine.js','tree.js','pfau.js','pfau-art.js','tree-art.js','knurpsel.js','rakete.js','matschwiese.js','unterwasserwelt.js','baumhaus.js','marsmission.js','kinderzimmer.js','blumenwiese.js','wundereiche.js','pwa.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'];
-self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(async cache=>{for(const p of SHELL){const u=new URL(p,self.registration.scope);const res=await fetch(u,{cache:'reload'});if(!res.ok)throw Error('Missing: '+p);await cache.put(u,res);}}));self.skipWaiting();});
+const SHELL=[...new Set(['./','index.html','style.css','gallery-versions.css','collection-navigation.css','collection-session.css','app-info.css','play-instructions.css','profile-store.js','progress-store.js','game-navigation.js','app-info.js','app.js','style-release-20261105-b.css','app-release-20261105-b.js','style-release-20261105-c.css','app-release-20261105-c.js','style-release-20261105-e.css','app-release-20261105-e.js','style-release-20261105-f.css','app-release-20261105-f.js','assets/buttons/los-gehts-v1.svg','assets/buttons/weiter-v1.svg','data.js','assets/hund-nasen-neu-05.webp','assets/hund-nasen-neu-06.webp','engine.js','tree.js','pfau.js','pfau-art.js','tree-art.js','knurpsel.js','rakete.js','matschwiese.js','unterwasserwelt.js','baumhaus.js','marsmission.js','kinderzimmer.js','blumenwiese.js','wundereiche.js','pwa.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png',...self.VG_OFFLINE_ASSETS])];
+async function cacheFiles(cache,onProgress=()=>{}){
+ let next=0,done=0;
+ await Promise.all(Array.from({length:4},async()=>{
+  while(next<SHELL.length){
+   const path=SHELL[next++],url=new URL(path,self.registration.scope);
+   if(!await cache.match(url)){
+    const response=await fetch(url,{cache:'reload'});
+    if(!response.ok)throw Error('Datei fehlt: '+path);
+    await cache.put(url,response);
+   }
+   onProgress(++done);
+  }
+ }));
+}
+self.addEventListener('install',event=>{
+ event.waitUntil(caches.open(CACHE).then(cache=>cacheFiles(cache)).then(()=>self.skipWaiting()));
+});
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('verrueckt-gesucht-shell-')&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
 
 const refreshTasks=new Map();
@@ -17,13 +34,7 @@ self.addEventListener('message',event=>{
   const report=payload=>client.postMessage({type:'VG_UPDATE_PROGRESS',id:data.id,...payload});
   try{
    const temp=await caches.open(stagingName);
-   for(let i=0;i<SHELL.length;i++){
-    const url=new URL(SHELL[i],self.registration.scope);
-    const response=await fetch(url,{cache:'reload'});
-    if(!response.ok)throw Error('Datei konnte nicht geladen werden: '+SHELL[i]);
-    await temp.put(url,response);
-    report({phase:'progress',done:i+1,total:SHELL.length});
-   }
+   await cacheFiles(temp,done=>report({phase:'progress',done,total:SHELL.length}));
    const main=await caches.open(CACHE);
    for(const item of SHELL){
     const url=new URL(item,self.registration.scope);

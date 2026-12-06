@@ -13,12 +13,15 @@ window.addEventListener('orientationchange',adjustPortraitSetup);
 
 let level=1,number=0,round=null,locked=false,used=[],lastStyle=-1,errors=0,firstTry=0,missed=false,activeRewardId='pfau',rewardMode='random',completionId=null;
 const rewardIds=['pfau','baum','knurpsel','rakete','blumenwiese','wundereiche','kinderzimmer','marsmission','baumhaus','unterwasserwelt','matschwiese'];
-const gameId='verrueckt-gesucht', playerId='lokal';
-const gameProgress=MemoryProgress.createStore({
+const gameId='verrueckt-gesucht';
+const storage={
  getItem:key=>localStorage.getItem(gameId+':'+key),
  setItem:(key,value)=>localStorage.setItem(gameId+':'+key,value)
-},()=>{$('saveWarning').hidden=false;});
-function loadRewards(){const obj=gameProgress.rewards(playerId);return {used:obj.used.filter(x=>rewardIds.includes(x)),finished:obj.finished};}
+};
+const profiles=MemoryProfiles.createStore(storage);
+let profile=profiles.active(),playerId=profile?.id;
+const gameProgress=MemoryProgress.createStore(storage,()=>{$('saveWarning').hidden=false;});
+function loadRewards(){const obj=playerId?gameProgress.rewards(playerId):{used:[],finished:{}};return {used:obj.used.filter(x=>rewardIds.includes(x)),finished:obj.finished};}
 let rewardHistory=loadRewards();
 function saveRewards(){return gameProgress.saveRewards(playerId,rewardHistory);}
 // Der Zufallsmodus durchläuft die elf Geschichten, bevor er sie erneut anbietet.
@@ -59,7 +62,7 @@ let currentScreen='setup';
 function show(name){
  if(currentScreen==='play'&&name!=='play')checkpointVG();
  currentScreen=name;
- if(name==='setup')$('resumeRound').hidden=!gameProgress.loadRound(playerId,gameId);
+ if(name==='setup')$('resumeRound').hidden=!playerId||!gameProgress.loadRound(playerId,gameId);
  document.body.classList.toggle('playing',name==='play');
  document.body.classList.toggle('view-gallery',name==='gallery');
  document.body.classList.toggle('view-finish',name==='finish');
@@ -100,6 +103,7 @@ async function choose(c,box){if(locked)return;if(c.id===round.answer){locked=tru
 function openZoom(c){$('zoomImage').src=c.image;$('zoomImage').alt=c.motif;$('zoomLabel').textContent=c.motif;$('zoom').showModal();document.body.classList.add('zoomOpen');}
 $('zoom').addEventListener('close',()=>document.body.classList.remove('zoomOpen'));$('closeZoom').onclick=()=>$('zoom').close();$('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close();};
 function launchGame(){
+ if(!playerId)return;
  gameProgress.clearRound(playerId,gameId);
  const btn=$('start'),notice=$('startError');
  notice.hidden=true;
@@ -168,6 +172,7 @@ window.visualViewport?.addEventListener('resize',fitBoard);
 
 // Completed artwork gallery: snapshots preserve the exact random feather/slot layout of a finished round.
 function openGallery(){
+ $('gallery').querySelector('h1').textContent=profile.name+'s Bilder';
  reward.cancel();
  show('gallery');
  renderGallery();
@@ -298,3 +303,55 @@ function rewardScene(model,step){
  for(const info of model.round.slice(0,step)){const sprite=view.createSprite(info);view.settleSprite(sprite);sprite.style.animation='none';sprite.style.opacity='1';}
  return picture;
 }
+
+function refreshProfileHeader(){
+ $('collectionProfile').hidden=!profile;
+ $('profileLabel').textContent=profile?'Du spielst als '+profile.name:'';
+}
+function useProfile(next){
+ checkpointVG();
+ show('setup');
+ profile=next;playerId=next.id;
+ rewardHistory=loadRewards();
+ refreshRewardPicker();
+ refreshProfileHeader();
+ show('setup');
+ $('profileDialog').close();
+}
+function chooseProfile(){
+ const dialog=$('profileDialog'),choices=$('profileChoices');
+ choices.replaceChildren();
+ for(const child of profiles.list()){
+  const button=document.createElement('button');
+  button.type='button';button.textContent=child.name;
+  button.onclick=()=>useProfile(profiles.select(child.id));
+  choices.append(button);
+ }
+ $('profileForm').reset();
+ $('profileError').hidden=true;
+ $('closeProfile').hidden=!profile;
+ if(!dialog.open)dialog.showModal();
+}
+$('changeProfile').onclick=chooseProfile;
+$('closeProfile').onclick=()=>$('profileDialog').close();
+$('profileForm').onsubmit=event=>{
+ event.preventDefault();
+ try{useProfile(profiles.create($('profileName').value));}
+ catch(error){$('profileError').textContent=error.message;$('profileError').hidden=false;}
+};
+window.addEventListener('storage',event=>{
+ if(event.key===gameId+':'+MemoryProfiles.KEY&&profiles.active()?.id!==playerId){
+  checkpointVG();
+  location.reload();
+ }
+});
+window.VerruecktNavigation={
+ isSetup:()=>currentScreen==='setup',
+ settings:()=>show('setup'),
+ save:checkpointVG,
+ hasProfile:()=>!!profile,
+ fontControls:()=>$('setupTextReset').closest('.textZoom'),
+ canReopen:id=>id==='treeDialog'&&currentScreen==='play'&&locked
+};
+refreshProfileHeader();
+if(!profile)chooseProfile();
